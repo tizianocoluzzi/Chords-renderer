@@ -2,13 +2,13 @@ import { App, PluginSettingTab, Setting } from 'obsidian';
 import MyPlugin from './main';
 
 /** The settings this plugin saves. */
-export interface MyPluginSettings {
+export interface ChordsRendererSettings {
 	/** An example text setting. */
 	mySetting: string;
 }
 
 /** The value of each setting until the user changes it. */
-export const DEFAULT_SETTINGS: MyPluginSettings = {
+export const DEFAULT_SETTINGS: ChordsRendererSettings = {
 	mySetting: 'default',
 };
 

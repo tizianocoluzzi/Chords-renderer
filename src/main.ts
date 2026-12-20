@@ -8,7 +8,7 @@ import {
 } from 'obsidian';
 import {
 	DEFAULT_SETTINGS,
-	MyPluginSettings,
+	ChordsRendererSettings,
 	SampleSettingTab,
 } from './settings';
 
@@ -16,11 +16,11 @@ import {
 
 /**
  * The plugin's entry point. Obsidian creates one instance of this class
- * when the plugin is enabled and calls {@link MyPlugin.onload}.
+ * when the plugin is enabled and calls {@link ChordsRendererPlugin.onload}.
  */
-export default class MyPlugin extends Plugin {
-	/** The current settings, loaded in {@link MyPlugin.onload}. */
-	settings!: MyPluginSettings;
+export default class ChordsRendererPlugin extends Plugin {
+	/** The current settings, loaded in {@link ChordsRendererPlugin.onload}. */
+	settings!: ChordsRendererSettings;
 
 	/**
 	 * Called when the plugin is enabled. Register commands, views and
@@ -31,69 +31,52 @@ export default class MyPlugin extends Plugin {
 		await this.loadSettings();
 
 		// This creates an icon in the left ribbon.
-		this.addRibbonIcon('dice', 'Sample', (_evt: MouseEvent) => {
+		this.addRibbonIcon('music', 'Chords', (_evt: MouseEvent) => {
 			// Called when the user clicks the icon.
-			new Notice('This is a notice!');
+			new Notice('TODO');
 		});
+		
+		// register the parser for the Chords block
+		this.registerMarkdownCodeBlockProcessor('Chords', (source, el, ctx) => {
 
-		// This adds a status bar item to the bottom of the app. Does not work on mobile apps.
-		const statusBarItemEl = this.addStatusBarItem();
-		statusBarItemEl.setText('Status bar text');
+			var sections = source.split("\n");
+			for (let s of sections) {
+				if (!s.trim()) continue; // skip empty lines
 
-		// This adds a simple command that can be triggered anywhere
-		this.addCommand({
-			id: 'open-modal-simple',
-			name: 'Open modal (simple)',
-			callback: () => {
-				new SampleModal(this.app).open();
-			},
-		});
-		// This adds an editor command that can perform some operation on the current editor instance
-		this.addCommand({
-			id: 'replace-selected',
-			name: 'Replace selected content',
-			editorCallback: (
-				editor: Editor,
-				_ctx: MarkdownView | MarkdownFileInfo,
-			) => {
-				editor.replaceSelection('Sample editor command');
-			},
-		});
-		// This adds a complex command that can check whether the current state of the app allows execution of the command
-		this.addCommand({
-			id: 'open-modal-complex',
-			name: 'Open modal (complex)',
-			checkCallback: (checking: boolean) => {
-				// Conditions to check
-				const markdownView =
-					this.app.workspace.getActiveViewOfType(MarkdownView);
-				if (markdownView) {
-					// If checking is true, we're simply "checking" if the command can be run.
-					// If checking is false, then we want to actually perform the operation.
-					if (!checking) {
-						new SampleModal(this.app).open();
+				const sectionRow = el.createDiv({ cls: 'chords-section' });
+				const bars = s.split('|');
+
+				// Section label (e.g., "A:")
+				const label = sectionRow.createDiv({ cls: 'chords-section-label' });
+				
+				label.setText(bars[0]?.trim() ?? '');
+
+				// Grid container that holds the bars for this section
+				const barsGrid = sectionRow.createDiv({ cls: 'chords-grid' });
+
+				for (let b of bars.slice(1)) {
+					if (!b.trim()) continue; // ignore empty string after the last '|'
+
+					const bar = barsGrid.createDiv({ cls: 'chords-block' });
+					var chords = b.split(" ");
+					for (let c of chords.slice(1)){
+						if(!c.trim()) continue;
+						if(c.match("[1-9]+\/[1-9]+")){
+							const [top, bottom] = c.split("/");
+							const time_sig = bar.createDiv({cls: 'time_sig'});
+							time_sig.createSpan({text: top})
+							time_sig.createSpan({text: bottom})
+						}
+						else{
+							const chord = bar.createDiv({cls: 'chord'});
+							chord.setText(c);
+						}
 					}
 
-					// This command will only show up in Command Palette when the check function returns true
-					return true;
 				}
-				return false;
-			},
-		});
+			}
 
-		// This adds a settings tab so the user can configure various aspects of the plugin
-		this.addSettingTab(new SampleSettingTab(this.app, this));
-
-		// If the plugin hooks up any global DOM events (on parts of the app that doesn't belong to this plugin)
-		// Using this function will automatically remove the event listener when this plugin is disabled.
-		this.registerDomEvent(activeDocument, 'click', (_evt: MouseEvent) => {
-			new Notice('Click');
-		});
-
-		// When registering intervals, this function will automatically clear the interval when the plugin is disabled.
-		this.registerInterval(
-			window.setInterval(() => console.log('setInterval'), 5 * 60 * 1000),
-		);
+		});	
 	}
 
 	/**
@@ -110,7 +93,7 @@ export default class MyPlugin extends Plugin {
 		this.settings = Object.assign(
 			{},
 			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<MyPluginSettings>,
+			(await this.loadData()) as Partial<ChordsRendererSettings>,
 		);
 	}
 

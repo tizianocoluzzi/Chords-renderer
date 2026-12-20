@@ -1,7 +1,7 @@
 {
-	"name": "obsidian-sample-plugin",
+	"name": "Chords Renderer",
 	"version": "1.0.0",
-	"description": "This is a sample plugin for Obsidian (https://obsidian.md)",
+	"description": "Render chords in a simple bar notation with sections and time signature",
 	"main": "main.js",
 	"type": "module",
 	"scripts": {
@@ -13,15 +13,15 @@
 	"keywords": [],
 	"license": "0BSD",
 	"devDependencies": {
-		"@eslint/js": "^9.39.4",
+		"@eslint/js": "^9.39.5",
 		"@types/node": "^22.15.17",
 		"esbuild": "0.25.5",
-		"eslint": "^9.39.4",
+		"eslint": "^9.39.5",
 		"eslint-plugin-obsidianmd": "^0.4.0",
-		"globals": "^17.6.0",
-		"jiti": "^2.6.1",
+		"globals": "^17.15.0",
+		"jiti": "^2.7.0",
 		"obsidian": "latest",
 		"typescript": "^5.8.3",
-		"typescript-eslint": "^8.59.1"
+		"typescript-eslint": "^8.76.0"
 	}
 }
